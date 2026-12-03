@@ -1630,7 +1630,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
         if (myTurn && E.blockedByClose(0, ix)) { d.className += " rule"; d.title = "Essa jogada fecharia o jogo, e voc\u00ea tem outra op\u00e7\u00e3o."; }
         if (selected === ix) d.className += " selected";
         d.onclick = function () { onTileClick(ix); };
-        d.addEventListener("pointerdown", function (ev) { startHandDrag(ev, ix, d); }, false);
+        d.addEventListener("pointerdown", function (ev) { startHandDrag(ev, ix, this); }, false);
         h.appendChild(d);
       })(i);
     }
