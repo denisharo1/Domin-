@@ -1,4 +1,4 @@
-Esse é um jogo de domíno com regras brasileiras muito específicas (por exemplo, se terminar com um dobre de branca isolada, essa vale 13), encontrando-se na versão 36.
+Esse é um jogo de dominó com regras brasileiras muito específicas (por exemplo, se terminar com um dobre de branca isolada, essa vale 13), encontrando-se na versão 36.
 Projeto todo executado com o ChatGPT (inicial), Claude (em uso), Gemini e Copilot para alguns quesitos gráficos.
 Os sons foram gravados por mim, exclusivamente para o jogo, com exceção dos fogos e das palmas tocados ao final do jogo quando esse é vencido, utilizando-me de arquivos de copyright free disponíveis em inúmeros sites existentes. O "quéquéqué" final ao perder a partida foi gravado utilizando minha esposa, sendo aplicado filtros robóticos e outros.
 
