@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#063e2a">
-<title>Dominó, desenvolvido por Haro com ajuda do Claude</title>
+<title>Dominó, desenvolvido por Haro com ajuda do Claude v1.40</title>
 <HTA:APPLICATION
   ID="DominoGame"
   APPLICATIONNAME="Dominó"
@@ -145,6 +145,8 @@ body.logmin #logBtn{bottom:9px;right:14px;width:30px;height:28px;font-size:18px;
 #pickMode select{margin-left:6px}
 body.cmp #pickMode{margin-top:4px;font-size:13px}
 /* modo preto e branco: so a mesa e as pedras perdem a cor (avatares, fogos e confetes continuam coloridos) */
+body.tred #table{background:#9b2226;border-color:#5c1013}
+body.tblue #table{background:#17508f;border-color:#0b2f57}
 body.bw #table{background:#fff;border-color:#1a1a1a;box-shadow:inset 0 0 18px rgba(0,0,0,.10)}
 body.bw #status{color:#111}
 body.bw .player{background:rgba(24,24,24,.86)}
@@ -327,7 +329,7 @@ body.cmp #stBody h3{font-size:20px}
 </head>
 <body>
 <div id="top">
-  <div id="titlebox"><div id="title">DOMINÓ</div><div id="credit">Desenvolvido por Haro com ajuda do Claude</div></div>
+  <div id="titlebox"><div id="title">DOMINÓ</div><div id="credit">Desenvolvido por Haro com ajuda do Claude v1.40</div></div>
   <div class="score you" id="sc0"><img class="sav" id="sa0" alt="">Você <b id="s0">0</b></div>
   <div class="score" id="sc1"><img class="sav" id="sa1" alt="">CPU 1 <b id="s1">0</b></div>
   <div class="score" id="sc2"><img class="sav" id="sa2" alt="">CPU 2 <b id="s2">0</b></div>
@@ -338,7 +340,7 @@ body.cmp #stBody h3{font-size:20px}
   <button id="menuBtn" title="Menu">&#9881;</button>
   <div id="opts">
     <button id="snd" title="Ligar ou desligar o som (tecla M)">Som: ligado</button>
-    <button id="bw" title="Modo preto e branco: só a mesa e as pedras perdem a cor (tecla B)">P&amp;B: desligado</button>
+    <button id="bw" title="Cores da mesa: verde, preto e branco, vermelha ou azul (tecla B)">Cores: Verde</button>
     <button id="vib" title="Ligar ou desligar a vibração">Vibração: ligada</button>
     <button id="full" title="Tela cheia">Tela cheia</button>
     <label for="level">Nível das CPUs</label>
@@ -456,7 +458,7 @@ body.cmp #stBody h3{font-size:20px}
       <h3>Opções e atalhos</h3>
       <ul>
         <li><b>Nível das CPUs:</b> fácil, intermediário ou difícil. <b>Velocidade:</b> ritmo das jogadas das CPUs.</li>
-        <li><b>Som</b> (tecla M), <b>P&amp;B</b> (tecla B: mesa e pedras sem cor), <b>Regras</b> (tecla R), <b>histórico de jogadas</b> minimizar/maximizar (tecla L), Enter confirma e Esc fecha.</li>
+        <li><b>Som</b> (tecla M), <b>Cores</b> (tecla B: troca as cores da mesa entre verde, preto e branco, vermelha e azul), <b>Regras</b> (tecla R), <b>histórico de jogadas</b> minimizar/maximizar (tecla L), Enter confirma e Esc fecha.</li>
       </ul>
     </div>
     <button id="rulesClose">Fechar</button>
@@ -1394,8 +1396,13 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     } catch (ed) { return false; }
   }
   var logMin = false;
-  var bwOn = false;
-  try { if (window.localStorage && window.localStorage.getItem("dominoPB") === "1") bwOn = true; } catch (eb0) { }
+  var THEMES = ["Verde", "P&B", "Vermelha", "Azul"], themeIdx = 0;
+  try {
+    if (window.localStorage) {
+      themeIdx = parseInt(window.localStorage.getItem("dominoTema"), 10);
+      if (!(themeIdx >= 0 && themeIdx < 4)) themeIdx = window.localStorage.getItem("dominoPB") === "1" ? 1 : 0;
+    }
+  } catch (eb0) { themeIdx = 0; }
   var myAv = -1, myAvP = -1, pickStage = 0, pickSelP = -1, avs = [0, 1, 2, 3], avEls = [], pickSel = -1, pickerOpen = false, pickCb = null, pickBuilt = false;
   var soundOn = true;
   try { if (window.localStorage && window.localStorage.getItem("dominoSom") === "0") soundOn = false; } catch (e0) { }
@@ -1420,12 +1427,14 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     $("logBtn").title = on ? "Mostrar o hist\u00f3rico de jogadas (tecla L)" : "Minimizar o hist\u00f3rico de jogadas (tecla L)";
     try { if (window.localStorage) window.localStorage.setItem("dominoLog", on ? "1" : "0"); } catch (el1) { }
   }
-  function setBW(on) {
-    bwOn = on;
-    setBodyClass("bw", on);
-    $("bw").className = on ? "on" : "";
-    $("bw").textContent = on ? "P&B: ligado" : "P&B: desligado";
-    try { if (window.localStorage) window.localStorage.setItem("dominoPB", on ? "1" : "0"); } catch (eb1) { }
+  function setTheme(i) {
+    themeIdx = (i + 4) % 4;
+    setBodyClass("bw", themeIdx === 1);
+    setBodyClass("tred", themeIdx === 2);
+    setBodyClass("tblue", themeIdx === 3);
+    $("bw").className = themeIdx === 1 ? "on" : "";
+    $("bw").textContent = "Cores: " + THEMES[themeIdx];
+    try { if (window.localStorage) window.localStorage.setItem("dominoTema", String(themeIdx)); } catch (eb1) { }
   }
   /* tela de regras: enquanto aberta, a vez da CPU fica suspensa e volta ao fechar */
   function setRules(on) {
@@ -2570,7 +2579,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     setSound(!soundOn);
     if (soundOn) playOgg(JOGADA1_OGG);
   };
-  $("bw").onclick = function () { setBW(!bwOn); };
+  $("bw").onclick = function () { setTheme(themeIdx + 1); };
   $("logBtn").onclick = function () { setLogMin(!logMin); };
   $("rulesBtn").onclick = function () { setRules(true); };
   document.addEventListener("pointerdown", unlockHand, false);
@@ -2608,7 +2617,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
       else if (ghosts.R.dir === want && ghosts.L.dir !== want) humanPlay("R");
     }
     else if (k === 77) setSound(!soundOn);
-    else if (k === 66) setBW(!bwOn);
+    else if (k === 66) setTheme(themeIdx + 1);
     else if (k === 76 && !ev.ctrlKey && !ev.altKey) setLogMin(!logMin);
     else if (k === 82) setRules(true);
   };
@@ -2676,7 +2685,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
   applyMode();
   setSound(soundOn);
   try { if (window.localStorage && window.localStorage.getItem("dominoLog") === "1") logMin = true; } catch (el0) { }
-  setBW(bwOn);
+  setTheme(themeIdx);
   setLogMin(logMin);
   sndLabel();
   openPicker(startMatch);
