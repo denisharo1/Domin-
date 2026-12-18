@@ -76,6 +76,7 @@ body{-ms-user-select:none;user-select:none;cursor:default}
 button,select{font:15px Arial;padding:7px 12px;border-radius:5px;border:1px solid #82784d;background:#eadb9b;color:#1b1b1b;cursor:pointer}
 select{padding:5px 6px;font-size:13px}
 #snd,#bw{padding:5px 10px;font-size:13px;margin-right:6px}
+#cor{width:34px;height:28px;padding:1px;margin:0 6px 0 -2px;border:1px solid #082f23;border-radius:5px;background:#e8dc9a;cursor:pointer;vertical-align:middle}
 #bw.on{background:#fff;color:#000;border-color:#000}
 button:disabled{opacity:.45;cursor:default}
 button.attn{background:#ffe27a;border-color:#e0b800;animation:pulse 1s ease-in-out infinite}
@@ -340,7 +341,7 @@ body.cmp #stBody h3{font-size:20px}
   <button id="menuBtn" title="Menu">&#9881;</button>
   <div id="opts">
     <button id="snd" title="Ligar ou desligar o som (tecla M)">Som: ligado</button>
-    <button id="bw" title="Cores da mesa: verde, preto e branco, vermelha ou azul (tecla B)">Cores: Verde</button>
+    <button id="bw" title="Cores da mesa: verde, preto e branco, vermelha, azul ou a sua (tecla B)">Cores: Verde</button><input type="color" id="cor" value="#087047" title="Escolher outra cor para a mesa (abre a paleta)">
     <button id="vib" title="Ligar ou desligar a vibração">Vibração: ligada</button>
     <button id="full" title="Tela cheia">Tela cheia</button>
     <label for="level">Nível das CPUs</label>
@@ -458,7 +459,7 @@ body.cmp #stBody h3{font-size:20px}
       <h3>Opções e atalhos</h3>
       <ul>
         <li><b>Nível das CPUs:</b> fácil, intermediário ou difícil. <b>Velocidade:</b> ritmo das jogadas das CPUs.</li>
-        <li><b>Som</b> (tecla M), <b>Cores</b> (tecla B: troca as cores da mesa entre verde, preto e branco, vermelha e azul), <b>Regras</b> (tecla R), <b>histórico de jogadas</b> minimizar/maximizar (tecla L), Enter confirma e Esc fecha.</li>
+        <li><b>Som</b> (tecla M), <b>Cores</b> (tecla B: troca as cores da mesa entre verde, preto e branco, vermelha e azul; o quadradinho ao lado abre a paleta para escolher qualquer cor), <b>Regras</b> (tecla R), <b>histórico de jogadas</b> minimizar/maximizar (tecla L), Enter confirma e Esc fecha.</li>
       </ul>
     </div>
     <button id="rulesClose">Fechar</button>
@@ -1396,13 +1397,22 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     } catch (ed) { return false; }
   }
   var logMin = false;
-  var THEMES = ["Verde", "P&B", "Vermelha", "Azul"], themeIdx = 0;
+  var THEMES = ["Verde", "P&B", "Vermelha", "Azul", "Personalizada"], themeIdx = 0, customCol = "";
   try {
     if (window.localStorage) {
+      customCol = window.localStorage.getItem("dominoCorMesa") || "";
+      if (!/^#[0-9a-fA-F]{6}$/.test(customCol)) customCol = "";
       themeIdx = parseInt(window.localStorage.getItem("dominoTema"), 10);
-      if (!(themeIdx >= 0 && themeIdx < 4)) themeIdx = window.localStorage.getItem("dominoPB") === "1" ? 1 : 0;
+      if (!(themeIdx >= 0 && themeIdx < 5)) themeIdx = window.localStorage.getItem("dominoPB") === "1" ? 1 : 0;
+      if (themeIdx === 4 && !customCol) themeIdx = 0;
     }
   } catch (eb0) { themeIdx = 0; }
+  /* mesa na cor escolhida: a borda e o mesmo tom, mais escuro */
+  function darker(hex) {
+    var n = parseInt(hex.substring(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+    function d(x) { var s = Math.round(x * 0.6).toString(16); return s.length < 2 ? "0" + s : s; }
+    return "#" + d(r) + d(g) + d(b);
+  }
   var myAv = -1, myAvP = -1, pickStage = 0, pickSelP = -1, avs = [0, 1, 2, 3], avEls = [], pickSel = -1, pickerOpen = false, pickCb = null, pickBuilt = false;
   var soundOn = true;
   try { if (window.localStorage && window.localStorage.getItem("dominoSom") === "0") soundOn = false; } catch (e0) { }
@@ -1428,7 +1438,10 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     try { if (window.localStorage) window.localStorage.setItem("dominoLog", on ? "1" : "0"); } catch (el1) { }
   }
   function setTheme(i) {
-    themeIdx = (i + 4) % 4;
+    var nt = customCol ? 5 : 4;
+    themeIdx = (i + nt) % nt;
+    if (themeIdx === 4) { $("table").style.background = customCol; $("table").style.borderColor = darker(customCol); }
+    else { $("table").style.background = ""; $("table").style.borderColor = ""; }
     setBodyClass("bw", themeIdx === 1);
     setBodyClass("tred", themeIdx === 2);
     setBodyClass("tblue", themeIdx === 3);
@@ -2580,6 +2593,13 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     if (soundOn) playOgg(JOGADA1_OGG);
   };
   $("bw").onclick = function () { setTheme(themeIdx + 1); };
+  $("cor").value = customCol || "#087047";
+  $("cor").oninput = $("cor").onchange = function () {
+    if (!/^#[0-9a-fA-F]{6}$/.test(this.value)) return;
+    customCol = this.value;
+    try { if (window.localStorage) window.localStorage.setItem("dominoCorMesa", customCol); } catch (eb2) { }
+    setTheme(4);
+  };
   $("logBtn").onclick = function () { setLogMin(!logMin); };
   $("rulesBtn").onclick = function () { setRules(true); };
   document.addEventListener("pointerdown", unlockHand, false);
