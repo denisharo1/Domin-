@@ -326,6 +326,15 @@ body.cmp #stJump button{padding:5px 9px;font-size:11px}
 body.cmp #stBody{padding:6px 12px 12px}
 body.cmp #stBody th,body.cmp #stBody td{padding:5px 8px;font-size:13px}
 body.cmp #stBody h3{font-size:20px}
+/* mesa de cor clara escolhida na paleta: textos e caixas dos jogadores escurecem, como no preto e branco */
+body.tlight #status{color:#111}
+body.tlight .player{background:rgba(24,24,24,.86)}
+body.tlight .player.active{background:rgba(0,0,0,.94)}
+body.tlight.duo .player.t0{background:rgba(92,72,0,.9)}
+body.tlight.duo .player.t1{background:rgba(0,62,92,.9)}
+body.tlight.duo .player.active{background:rgba(0,0,0,.94)}
+body.tlight .tile.endtile{box-shadow:inset 0 0 0 2px #b4a66f,0 0 0 3px rgba(0,0,0,.55),1px 2px 3px rgba(0,0,0,.5)}
+body.tlight .tile.ghost{box-shadow:inset 0 0 0 2px #000,0 0 14px 4px rgba(0,0,0,.55);animation:ghostpulsebw .9s ease-in-out infinite alternate}
 </style>
 </head>
 <body>
@@ -1408,6 +1417,10 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     }
   } catch (eb0) { themeIdx = 0; }
   /* mesa na cor escolhida: a borda e o mesmo tom, mais escuro */
+  function isLight(hex) {
+    var n = parseInt(hex.substring(1), 16);
+    return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > 0.55;
+  }
   function darker(hex) {
     var n = parseInt(hex.substring(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
     function d(x) { var s = Math.round(x * 0.6).toString(16); return s.length < 2 ? "0" + s : s; }
@@ -1440,6 +1453,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
   function setTheme(i) {
     var nt = customCol ? 5 : 4;
     themeIdx = (i + nt) % nt;
+    setBodyClass("tlight", themeIdx === 4 && isLight(customCol));
     if (themeIdx === 4) { $("table").style.background = customCol; $("table").style.borderColor = darker(customCol); }
     else { $("table").style.background = ""; $("table").style.borderColor = ""; }
     setBodyClass("bw", themeIdx === 1);
