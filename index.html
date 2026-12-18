@@ -341,7 +341,7 @@ body.cmp #stBody h3{font-size:20px}
   <button id="menuBtn" title="Menu">&#9881;</button>
   <div id="opts">
     <button id="snd" title="Ligar ou desligar o som (tecla M)">Som: ligado</button>
-    <button id="bw" title="Cores da mesa: verde, preto e branco, vermelha, azul ou a sua (tecla B)">Cores: Verde</button><input type="color" id="cor" value="#087047" title="Escolher outra cor para a mesa (abre a paleta)">
+    <input type="color" id="cor" value="#087047" title="Escolher outra cor para a mesa (abre a paleta)">
     <button id="vib" title="Ligar ou desligar a vibração">Vibração: ligada</button>
     <button id="full" title="Tela cheia">Tela cheia</button>
     <label for="level">Nível das CPUs</label>
@@ -459,7 +459,7 @@ body.cmp #stBody h3{font-size:20px}
       <h3>Opções e atalhos</h3>
       <ul>
         <li><b>Nível das CPUs:</b> fácil, intermediário ou difícil. <b>Velocidade:</b> ritmo das jogadas das CPUs.</li>
-        <li><b>Som</b> (tecla M), <b>Cores</b> (tecla B: troca as cores da mesa entre verde, preto e branco, vermelha e azul; o quadradinho ao lado abre a paleta para escolher qualquer cor), <b>Regras</b> (tecla R), <b>histórico de jogadas</b> minimizar/maximizar (tecla L), Enter confirma e Esc fecha.</li>
+        <li><b>Som</b> (tecla M), <b>Cor da mesa</b> (o quadradinho de cor abre a paleta para escolher qualquer cor; tecla B alterna entre verde, preto e branco, vermelha, azul e a sua), <b>Regras</b> (tecla R), <b>histórico de jogadas</b> minimizar/maximizar (tecla L), Enter confirma e Esc fecha.</li>
       </ul>
     </div>
     <button id="rulesClose">Fechar</button>
@@ -1397,7 +1397,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     } catch (ed) { return false; }
   }
   var logMin = false;
-  var THEMES = ["Verde", "P&B", "Vermelha", "Azul", "Personalizada"], themeIdx = 0, customCol = "";
+  var THEMES = ["Verde", "P&B", "Vermelha", "Azul", "Personalizada"], THEME_HEX = ["#087047", "#ffffff", "#9b2226", "#17508f"], themeIdx = 0, customCol = "";
   try {
     if (window.localStorage) {
       customCol = window.localStorage.getItem("dominoCorMesa") || "";
@@ -1445,8 +1445,8 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     setBodyClass("bw", themeIdx === 1);
     setBodyClass("tred", themeIdx === 2);
     setBodyClass("tblue", themeIdx === 3);
-    $("bw").className = themeIdx === 1 ? "on" : "";
-    $("bw").textContent = "Cores: " + THEMES[themeIdx];
+    $("cor").value = themeIdx === 4 ? customCol : THEME_HEX[themeIdx];
+    $("cor").title = "Cor da mesa: " + THEMES[themeIdx] + ". Clique para abrir a paleta (tecla B alterna as cores prontas)";
     try { if (window.localStorage) window.localStorage.setItem("dominoTema", String(themeIdx)); } catch (eb1) { }
   }
   /* tela de regras: enquanto aberta, a vez da CPU fica suspensa e volta ao fechar */
@@ -2592,8 +2592,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     setSound(!soundOn);
     if (soundOn) playOgg(JOGADA1_OGG);
   };
-  $("bw").onclick = function () { setTheme(themeIdx + 1); };
-  $("cor").value = customCol || "#087047";
+    $("cor").value = customCol || "#087047";
   $("cor").oninput = $("cor").onchange = function () {
     if (!/^#[0-9a-fA-F]{6}$/.test(this.value)) return;
     customCol = this.value;
