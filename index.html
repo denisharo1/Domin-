@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=11">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#063e2a">
-<title>Dominó, desenvolvido por Haro com ajuda do Claude v1.40</title>
+<title>DominÃ³, desenvolvido por Haro com ajuda do Claude v1.41</title>
 <HTA:APPLICATION
   ID="DominoGame"
-  APPLICATIONNAME="Dominó"
+  APPLICATIONNAME="DominÃ³"
   BORDER="thin"
   CAPTION="yes"
   MAXIMIZEBUTTON="no"
@@ -339,8 +339,8 @@ body.tlight .tile.ghost{box-shadow:inset 0 0 0 2px #000,0 0 14px 4px rgba(0,0,0,
 </head>
 <body>
 <div id="top">
-  <div id="titlebox"><div id="title">DOMINÓ</div><div id="credit">Desenvolvido por Haro com ajuda do Claude v1.40</div></div>
-  <div class="score you" id="sc0"><img class="sav" id="sa0" alt="">Você <b id="s0">0</b></div>
+  <div id="titlebox"><div id="title">DOMINÃ“</div><div id="credit">Desenvolvido por Haro com ajuda do Claude v1.41</div></div>
+  <div class="score you" id="sc0"><img class="sav" id="sa0" alt="">VocÃª <b id="s0">0</b></div>
   <div class="score" id="sc1"><img class="sav" id="sa1" alt="">CPU 1 <b id="s1">0</b></div>
   <div class="score" id="sc2"><img class="sav" id="sa2" alt="">CPU 2 <b id="s2">0</b></div>
   <div class="score" id="sc3"><img class="sav" id="sa3" alt="">CPU 3 <b id="s3">0</b></div>
@@ -351,20 +351,20 @@ body.tlight .tile.ghost{box-shadow:inset 0 0 0 2px #000,0 0 14px 4px rgba(0,0,0,
   <div id="opts">
     <button id="snd" title="Ligar ou desligar o som (tecla M)">Som: ligado</button>
     <input type="color" id="cor" value="#087047" title="Escolher outra cor para a mesa (abre a paleta)">
-    <button id="vib" title="Ligar ou desligar a vibração">Vibração: ligada</button>
+    <button id="vib" title="Ligar ou desligar a vibraÃ§Ã£o">VibraÃ§Ã£o: ligada</button>
     <button id="full" title="Tela cheia">Tela cheia</button>
-    <label for="level">Nível das CPUs</label>
+    <label for="level">NÃ­vel das CPUs</label>
     <select id="level">
-      <option value="easy">Fácil</option>
-      <option value="medium" selected>Intermediário</option>
+      <option value="easy">FÃ¡cil</option>
+      <option value="medium" selected>IntermediÃ¡rio</option>
       <option value="hard">Hardcore</option>
     </select>
     <label for="speed">Velocidade</label>
     <select id="speed">
       <option value="1000">Lenta</option>
       <option value="650" selected>Normal</option>
-      <option value="450">Rápida</option>
-      <option value="250">Super rápida</option>
+      <option value="450">RÃ¡pida</option>
+      <option value="250">Super rÃ¡pida</option>
     </select>
   </div>
 </div>
@@ -389,7 +389,7 @@ body.tlight .tile.ghost{box-shadow:inset 0 0 0 2px #000,0 0 14px 4px rgba(0,0,0,
   </div>
   <div id="hint"></div>
   <div id="log"></div>
-  <button id="logBtn" title="Minimizar o histórico de jogadas (tecla L)">&ndash;</button>
+  <button id="logBtn" title="Minimizar o histÃ³rico de jogadas (tecla L)">&ndash;</button>
   <div id="hand"></div>
 </div>
 
@@ -400,8 +400,8 @@ body.tlight .tile.ghost{box-shadow:inset 0 0 0 2px #000,0 0 14px 4px rgba(0,0,0,
     <h2 id="endTitle" title="Arraste para mover esta janela"></h2>
     <div id="endText"></div>
     <button id="endBtn"></button><button id="statsBtn">Estat&iacute;sticas</button>
-    <button id="seeBoard" title="Esconde esta janela para você ver a mesa">Ver mesa</button>
-    <div id="dragHint">Dica: arraste o título para mover esta janela e ver a mesa.</div>
+    <button id="seeBoard" title="Esconde esta janela para vocÃª ver a mesa">Ver mesa</button>
+    <div id="dragHint">Dica: arraste o tÃ­tulo para mover esta janela e ver a mesa.</div>
   </div>
   <button id="backBtn">Mostrar resultado</button>
 </div>
@@ -426,49 +426,49 @@ body.tlight .tile.ghost{box-shadow:inset 0 0 0 2px #000,0 0 14px 4px rgba(0,0,0,
     <h2>Regras do jogo</h2>
     <div id="rulesText">
       <h3>Objetivo</h3>
-      <p>Quatro jogadores (você e três CPUs), com as 28 pedras do dominó, 7 para cada um. <span class="r-ind"><b>Vence quem tiver MENOS pontos</b> quando alguém chegar a 100.</span><span class="r-duo">Em <b>duplas</b>: você e a CPU 2 (à sua frente) contra a CPU 1 e a CPU 3. <b>Vence a dupla com MENOS pontos</b> quando uma dupla chegar a <b>150</b>.</span></p>
-      <h3>Como começa</h3>
+      <p>Quatro jogadores (vocÃª e trÃªs CPUs), com as 28 pedras do dominÃ³, 7 para cada um. <span class="r-ind"><b>Vence quem tiver MENOS pontos</b> quando alguÃ©m chegar a 100.</span><span class="r-duo">Em <b>duplas</b>: vocÃª e a CPU 2 (Ã  sua frente) contra a CPU 1 e a CPU 3. <b>Vence a dupla com MENOS pontos</b> quando uma dupla chegar a <b>150</b>.</span></p>
+      <h3>Como comeÃ§a</h3>
       <ul>
         <li>Na <b>primeira rodada</b>, quem tem o duplo-6 abre o jogo, obrigatoriamente com ele.</li>
-        <li>Nas rodadas seguintes, abre o <b>próximo jogador no sentido anti-horário</b>, com qualquer pedra.</li>
+        <li>Nas rodadas seguintes, abre o <b>prÃ³ximo jogador no sentido anti-horÃ¡rio</b>, com qualquer pedra.</li>
       </ul>
       <h3>Jogando</h3>
       <ul>
-        <li>Cada pedra jogada deve encaixar, com o mesmo número, em uma das duas pontas da fila.</li>
-        <li>Você só pode <b>passar a vez se não tiver nenhuma pedra que sirva</b> em qualquer ponta.</li>
-        <li>Se a pedra serve nas duas pontas, escolha clicando na pedra pré-visualizada na mesa, nos botões "Ponta A / Ponta B" ou com as setas do teclado. Se serve em uma só, ela vai sozinha para o lugar certo.</li>
-        <li>Você pode <b>arrastar as pedras da sua mão</b> (com o mouse ou com o dedo) para colocá-las na ordem que preferir. A ordem vale até o fim da rodada.</li>
+        <li>Cada pedra jogada deve encaixar, com o mesmo nÃºmero, em uma das duas pontas da fila.</li>
+        <li>VocÃª sÃ³ pode <b>passar a vez se nÃ£o tiver nenhuma pedra que sirva</b> em qualquer ponta.</li>
+        <li>Se a pedra serve nas duas pontas, escolha clicando na pedra prÃ©-visualizada na mesa, nos botÃµes "Ponta A / Ponta B" ou com as setas do teclado. Se serve em uma sÃ³, ela vai sozinha para o lugar certo.</li>
+        <li>VocÃª pode <b>arrastar as pedras da sua mÃ£o</b> (com o mouse ou com o dedo) para colocÃ¡-las na ordem que preferir. A ordem vale atÃ© o fim da rodada.</li>
       </ul>
       <h3>Bater (acabar a rodada)</h3>
       <ul>
-        <li>Quem ficar <b>sem pedras</b> primeiro bate e <b>não soma pontos</b> na rodada.</li>
-        <li><span class="r-ind">Os outros três somam os pontos das pedras que sobraram na mão (a soma de todos os pontinhos).</span><span class="r-duo">O parceiro de quem bateu <b>também não soma</b>. Os dois adversários somam os pontos das pedras que sobraram na mão de cada um (a soma de todos os pontinhos); a dupla marca a soma dos dois.</span></li>
-        <li><b>Exceção do branco:</b> se um jogador que não bateu ficar com <b>apenas a dupla branca (0-0) na mão</b>, ela vale <b>13 pontos</b> em vez de 0. Se sobrar com a dupla branca e mais alguma pedra, vale só a soma normal.</li>
+        <li>Quem ficar <b>sem pedras</b> primeiro bate e <b>nÃ£o soma pontos</b> na rodada.</li>
+        <li><span class="r-ind">Os outros trÃªs somam os pontos das pedras que sobraram na mÃ£o (a soma de todos os pontinhos).</span><span class="r-duo">O parceiro de quem bateu <b>tambÃ©m nÃ£o soma</b>. Os dois adversÃ¡rios somam os pontos das pedras que sobraram na mÃ£o de cada um (a soma de todos os pontinhos); a dupla marca a soma dos dois.</span></li>
+        <li><b>ExceÃ§Ã£o do branco:</b> se um jogador que nÃ£o bateu ficar com <b>apenas a dupla branca (0-0) na mÃ£o</b>, ela vale <b>13 pontos</b> em vez de 0. Se sobrar com a dupla branca e mais alguma pedra, vale sÃ³ a soma normal.</li>
       </ul>
       <h3>Jogo fechado (trancado)</h3>
       <ul>
-        <li>Se ninguém mais tiver jogada, o jogo está fechado: <b>ninguém marca pontos</b> e começa nova rodada.</li>
-        <li><b>Não é permitido escolher uma jogada que feche o jogo quando existe outra jogada que não feche.</b> Vale para você e para as CPUs; as pedras que fecham ficam bloqueadas nessa situação.</li>
-        <li>Se a única jogada possível fecha o jogo, ela é permitida. Fazer os outros passarem continua valendo: só não pode escolher fechar sabendo que dava para não fechar.</li>
+        <li>Se ninguÃ©m mais tiver jogada, o jogo estÃ¡ fechado: <b>ninguÃ©m marca pontos</b> e comeÃ§a nova rodada.</li>
+        <li><b>NÃ£o Ã© permitido escolher uma jogada que feche o jogo quando existe outra jogada que nÃ£o feche.</b> Vale para vocÃª e para as CPUs; as pedras que fecham ficam bloqueadas nessa situaÃ§Ã£o.</li>
+        <li>Se a Ãºnica jogada possÃ­vel fecha o jogo, ela Ã© permitida. Fazer os outros passarem continua valendo: sÃ³ nÃ£o pode escolher fechar sabendo que dava para nÃ£o fechar.</li>
         <li>Bater (acabar as pedras) nunca conta como fechar o jogo.</li>
       </ul>
       <h3>Fim do jogo</h3>
       <ul>
-        <li>Quando, ao fim de uma rodada, <span class="r-ind">alguém chega a <b>100 pontos ou mais</b>, o jogo acaba e <b>vence quem tem o menor placar</b></span><span class="r-duo">uma dupla chega a <b>150 pontos ou mais</b>, o jogo acaba e <b>vence a dupla com o menor placar</b></span>.</li>
-        <li>Se houver <b>empate no menor placar</b>, é jogada uma rodada de desempate (o placar é mantido) até sair um único vencedor<span class="r-duo"> (uma única dupla vencedora)</span>.</li>
-        <li>Na tela de fim de jogo aparecem a classificação e as pedras que sobraram na mão de cada um na última rodada.</li>
+        <li>Quando, ao fim de uma rodada, <span class="r-ind">alguÃ©m chega a <b>100 pontos ou mais</b>, o jogo acaba e <b>vence quem tem o menor placar</b></span><span class="r-duo">uma dupla chega a <b>150 pontos ou mais</b>, o jogo acaba e <b>vence a dupla com o menor placar</b></span>.</li>
+        <li>Se houver <b>empate no menor placar</b>, Ã© jogada uma rodada de desempate (o placar Ã© mantido) atÃ© sair um Ãºnico vencedor<span class="r-duo"> (uma Ãºnica dupla vencedora)</span>.</li>
+        <li>Na tela de fim de jogo aparecem a classificaÃ§Ã£o e as pedras que sobraram na mÃ£o de cada um na Ãºltima rodada.</li>
       </ul>
       <h3>Modo em duplas</h3>
       <ul>
-        <li>Em <b>Novo jogo</b>, na tela de escolha do avatar, selecione <b>Modo de jogo: Em duplas</b>. A escolha fica salva para as próximas partidas.</li>
-        <li>As duplas são <b>você + CPU 2</b> (a sua frente, em amarelo) contra <b>CPU 1 + CPU 3</b> (nas laterais, em azul).</li>
-        <li>O placar da dupla é a <b>soma dos pontos dos dois</b>. A meta é <b>150 pontos</b> por dupla e vence a dupla com <b>menos</b> pontos.</li>
-        <li>Jogo fechado: ninguém marca pontos. Empate no fim: rodada de desempate. As demais regras são as mesmas do modo individual.</li>
+        <li>Em <b>Novo jogo</b>, na tela de escolha do avatar, selecione <b>Modo de jogo: Em duplas</b>. A escolha fica salva para as prÃ³ximas partidas.</li>
+        <li>As duplas sÃ£o <b>vocÃª + CPU 2</b> (a sua frente, em amarelo) contra <b>CPU 1 + CPU 3</b> (nas laterais, em azul).</li>
+        <li>O placar da dupla Ã© a <b>soma dos pontos dos dois</b>. A meta Ã© <b>150 pontos</b> por dupla e vence a dupla com <b>menos</b> pontos.</li>
+        <li>Jogo fechado: ninguÃ©m marca pontos. Empate no fim: rodada de desempate. As demais regras sÃ£o as mesmas do modo individual.</li>
       </ul>
-      <h3>Opções e atalhos</h3>
+      <h3>OpÃ§Ãµes e atalhos</h3>
       <ul>
-        <li><b>Nível das CPUs:</b> fácil, intermediário ou difícil. <b>Velocidade:</b> ritmo das jogadas das CPUs.</li>
-        <li><b>Som</b> (tecla M), <b>Cor da mesa</b> (o quadradinho de cor abre a paleta para escolher qualquer cor; tecla B alterna entre verde, preto e branco, vermelha, azul e a sua), <b>Regras</b> (tecla R), <b>histórico de jogadas</b> minimizar/maximizar (tecla L), Enter confirma e Esc fecha.</li>
+        <li><b>NÃ­vel das CPUs:</b> fÃ¡cil, intermediÃ¡rio ou difÃ­cil. <b>Velocidade:</b> ritmo das jogadas das CPUs.</li>
+        <li><b>Som</b> (tecla M), <b>Cor da mesa</b> (o quadradinho de cor abre a paleta para escolher qualquer cor; tecla B alterna entre verde, preto e branco, vermelha, azul e a sua), <b>Regras</b> (tecla R), <b>histÃ³rico de jogadas</b> minimizar/maximizar (tecla L), Enter confirma e Esc fecha.</li>
       </ul>
     </div>
     <button id="rulesClose">Fechar</button>
@@ -480,9 +480,9 @@ body.tlight .tile.ghost{box-shadow:inset 0 0 0 2px #000,0 0 14px 4px rgba(0,0,0,
     <h2 id="pickTitle">Escolha o seu avatar</h2>
     <div class="small" id="pickSmall">As tr&ecirc;s CPUs recebem, por sorteio, outros avatares diferentes entre si.</div>
     <div id="pickGrid"></div>
-    <div id="pickMode"><label for="mode">Modo de jogo:</label> <select id="mode"><option value="solo">Individual (cada um por si)</option><option value="duo">Em duplas (você + CPU 2)</option></select></div>
+    <div id="pickMode"><label for="mode">Modo de jogo:</label> <select id="mode"><option value="solo">Individual (cada um por si)</option><option value="duo">Em duplas (vocÃª + CPU 2)</option></select></div>
     <button id="pickBack" style="display:none">&laquo; Voltar</button> <button id="pickBtn">Jogar com este avatar</button>
-    <div class="small" style="margin-top:8px">Clique no avatar (ou use as setas) e confirme com o botão ou com Enter.</div>
+    <div class="small" style="margin-top:8px">Clique no avatar (ou use as setas) e confirme com o botÃ£o ou com Enter.</div>
   </div>
 </div>
 
@@ -2687,22 +2687,22 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
   function fullLabel() { $("full").textContent = fsEl() ? "Sair da tela cheia" : "Tela cheia"; }
   if (isTouch && (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) $("full").style.display = "inline-block";
   $("full").onclick = function () {
-    var d = document.documentElement, f, p;
-    try {
-      if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
-      f = d.requestFullscreen || d.webkitRequestFullscreen;
-      p = f.call(d);
-      if (p && p.then) p.then(function () {
-        try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape")["catch"](function () { }); } catch (ev4) { }
-      }, function () { });
-    } catch (ev5) { }
+    setBodyClass("menuopen", false);
+    setTimeout(function () {
+      var d = document.documentElement, f, p;
+      try {
+        if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+        f = d.requestFullscreen || d.webkitRequestFullscreen;
+        p = f.call(d);
+        if (p && p["catch"]) p["catch"](function () { });
+      } catch (ev5) { }
+    }, 60);
   };
   document.addEventListener("fullscreenchange", fullLabel, false);
   document.addEventListener("webkitfullscreenchange", fullLabel, false);
   window.onresize = function () {
-    applyMode();
     if (resizeTimer) clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { render(); if (FX.run) fxResize(); }, 80);
+    resizeTimer = setTimeout(function () { resizeTimer = null; applyMode(); render(); if (FX.run) fxResize(); }, 100);
   };
 
   /* Se a janela abrir pequena demais, aumenta (so no HTA) */
