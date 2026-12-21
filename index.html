@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#063e2a">
-<title>Dominó, desenvolvido por Haro com ajuda do Claude v1.41</title>
+<title>Dominó, desenvolvido por Haro com ajuda do Claude v1.42</title>
 <HTA:APPLICATION
   ID="DominoGame"
   APPLICATIONNAME="Dominó"
@@ -174,7 +174,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;touch
 body{-webkit-user-select:none;-webkit-touch-callout:none}
 .handtile,#endTitle{touch-action:none}
 #rulesText,#pickBox{touch-action:pan-y}
-#snd,#bw,#vib,#full,#menuBtn{padding:5px 10px;font-size:13px;margin-right:6px}
+#snd,#bw,#vib,#full,#menuBtn,#stMenuBtn{padding:5px 10px;font-size:13px;margin-right:6px}
 #vib,#full,#menuBtn{display:none}
 #seeBoard{margin-left:8px}
 #backBtn{display:none;position:absolute;right:14px;top:10px;z-index:25;pointer-events:auto}
@@ -339,7 +339,7 @@ body.tlight .tile.ghost{box-shadow:inset 0 0 0 2px #000,0 0 14px 4px rgba(0,0,0,
 </head>
 <body>
 <div id="top">
-  <div id="titlebox"><div id="title">DOMINÓ</div><div id="credit">Desenvolvido por Haro com ajuda do Claude v1.41</div></div>
+  <div id="titlebox"><div id="title">DOMINÓ</div><div id="credit">Desenvolvido por Haro com ajuda do Claude v1.42</div></div>
   <div class="score you" id="sc0"><img class="sav" id="sa0" alt="">Você <b id="s0">0</b></div>
   <div class="score" id="sc1"><img class="sav" id="sa1" alt="">CPU 1 <b id="s1">0</b></div>
   <div class="score" id="sc2"><img class="sav" id="sa2" alt="">CPU 2 <b id="s2">0</b></div>
@@ -350,6 +350,7 @@ body.tlight .tile.ghost{box-shadow:inset 0 0 0 2px #000,0 0 14px 4px rgba(0,0,0,
   <button id="menuBtn" title="Menu">&#9881;</button>
   <div id="opts">
     <button id="snd" title="Ligar ou desligar o som (tecla M)">Som: ligado</button>
+    <button id="stMenuBtn" title="Estatísticas do jogo atual">Estatísticas</button>
     <input type="color" id="cor" value="#087047" title="Escolher outra cor para a mesa (abre a paleta)">
     <button id="vib" title="Ligar ou desligar a vibração">Vibração: ligada</button>
     <button id="full" title="Tela cheia">Tela cheia</button>
@@ -399,7 +400,7 @@ body.tlight .tile.ghost{box-shadow:inset 0 0 0 2px #000,0 0 14px 4px rgba(0,0,0,
   <div id="dialog">
     <h2 id="endTitle" title="Arraste para mover esta janela"></h2>
     <div id="endText"></div>
-    <button id="endBtn"></button><button id="statsBtn">Estat&iacute;sticas</button>
+    <button id="endBtn"></button><button id="statsBtn">Estat&iacute;sticas</button><button id="resumeNew" style="display:none;margin-left:8px">Nova partida</button>
     <button id="seeBoard" title="Esconde esta janela para você ver a mesa">Ver mesa</button>
     <div id="dragHint">Dica: arraste o título para mover esta janela e ver a mesa.</div>
   </div>
@@ -1592,12 +1593,12 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
   }
   function resetMoods() { var i; for (i = 0; i < 4; i++) setMood(i, 0); setBodyClass("fim", false); }
   /* o jogador escolhe o seu; as 3 CPUs recebem, por sorteio, avatares diferentes entre si e do dele */
-  function assignAvatars() {
+  function assignAvatars(fixed) {
     var pool = [], i, j, t;
     var duo = E.mode === "duo" && myAvP >= 0 && myAvP !== myAv;
     for (i = 0; i < AV.length; i++) if (i !== myAv && !(duo && i === myAvP)) pool.push(i);
     for (i = pool.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
-    avs = duo ? [myAv, pool[0], myAvP, pool[1]] : [myAv, pool[0], pool[1], pool[2]];
+    avs = fixed ? fixed.slice() : duo ? [myAv, pool[0], myAvP, pool[1]] : [myAv, pool[0], pool[1], pool[2]];
     avEls = [];
     for (i = 0; i < 4; i++) {
       avEls.push(makeAvEl(avs[i]));
@@ -2200,6 +2201,8 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     var box = $("endText"), b = $("endBtn");
     $("endTitle").textContent = title;
     $("statsBtn").style.display = "none";
+    $("resumeNew").style.display = "none";
+    $("seeBoard").style.display = "";
     box.innerHTML = "";
     build(box);
     b.textContent = btnLabel;
@@ -2297,6 +2300,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     shown = tile ? showHand(winner, true, tile) : false;
     later(function () {
       if (E.matchOver()) { finishMatch(winner, add); return; }
+      saveGame(false);
       showDialog("Rodada " + E.roundNo + " encerrada", function (box) {
         var p = el("div"); p.innerHTML = "<b>" + E.names[winner] + " bateu!</b>" + (E.mode === "duo" ? "<br>A dupla " + teamName(E.teamOf(winner)) + " n\u00e3o soma pontos nesta rodada." : "");
         box.appendChild(p);
@@ -2312,6 +2316,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     log("Jogo fechado. Ningu\u00e9m marcou pontos.");
     render();
     later(function () {
+      saveGame(false);
       showDialog("Jogo fechado", function (box) {
         var p = el("div");
         p.innerHTML = (lastMover >= 0 ? "<b>" + E.names[lastMover] + "</b> fechou o jogo, mas n\u00e3o tinha nenhuma jogada que evitasse isso, ent\u00e3o foi permitido.<br>" : "Ningu\u00e9m tem jogada.<br>") + "<b>Nenhum ponto foi acrescentado.</b>";
@@ -2468,6 +2473,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     try { $("statsBtn").focus({ preventScroll: true }); } catch (e5) { }
   }
   $("statsBtn").onclick = stOpen;
+  $("stMenuBtn").onclick = function () { setBodyClass("menuopen", false); if (!pickerOpen) stOpen(); };
   $("stClose").onclick = stClose;
   $("st").onclick = function (ev) { ev = ev || window.event; if ((ev.target || ev.srcElement) === $("st")) stClose(); };
   $("stJump").onclick = function (ev) {
@@ -2480,6 +2486,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
   function finishMatch(winner, add) {
     var duo = E.mode === "duo", low = duo ? E.lowestTeam() : E.lowest(), rank, names;
     if (low.list.length > 1) {
+      saveGame(true);
       names = low.list.map(function (i) { return duo ? "dupla " + teamName(i) : E.names[i]; }).join(" e ");
       showDialog("Empate no menor placar", function (box) {
         var p = el("div");
@@ -2490,6 +2497,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
       return;
     }
     rank = duo ? E.teamRanking() : E.ranking();
+    clearSave();
     (function () { var q; for (q = 0; q < 4; q++) setMood(q, (duo ? q % 2 === rank[0] : q === rank[0]) ? 2 : 1); })();
     setBodyClass("fim", true);
     showDialog("FIM DE JOGO", function (box) {
@@ -2531,6 +2539,63 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     render();
     finishMatch(winner, add);
   }
+
+
+  /* ---------- partida salva: guardada no fim de cada rodada, para continuar se o navegador fechar ---------- */
+  var SAVE_KEY = "dominoSave1";
+  function saveGame(tb) {
+    var s, i, sc = [];
+    for (i = 0; i < 4; i++) sc.push(E.players[i].score);
+    s = { v: 1, mode: E.mode, roundNo: E.roundNo, starter: E.starter, sc: sc, tb: !!tb, avs: avs.slice(), myAv: myAv, myAvP: myAvP, level: $("level").value, speed: $("speed").value, rounds: curRounds, t: new Date().getTime() };
+    try { if (window.localStorage) window.localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (es1) { }
+  }
+  function clearSave() { try { if (window.localStorage) window.localStorage.removeItem(SAVE_KEY); } catch (es2) { } }
+  function loadSave() {
+    var s, i;
+    try {
+      if (!window.localStorage) return null;
+      s = JSON.parse(window.localStorage.getItem(SAVE_KEY));
+    } catch (es3) { return null; }
+    if (!s || s.v !== 1 || (s.mode !== "solo" && s.mode !== "duo") || !(s.roundNo >= 1) || !(s.starter >= 0 && s.starter < 4)) return null;
+    if (!s.sc || s.sc.length !== 4 || !s.avs || s.avs.length !== 4 || !s.rounds || s.rounds.length === undefined) return null;
+    for (i = 0; i < 4; i++) if (!(s.sc[i] >= 0) || !(s.avs[i] >= 0 && s.avs[i] < AV.length)) return null;
+    if (!(s.myAv >= 0 && s.myAv < AV.length)) return null;
+    return s;
+  }
+  function resumeGame(s) {
+    var i;
+    $("level").value = s.level; if (!$("level").value) $("level").value = "medium";
+    $("speed").value = s.speed; if (!$("speed").value) $("speed").value = "650";
+    applyOptions();
+    $("mode").value = s.mode;
+    E.setMode(s.mode);
+    setBodyClass("duo", E.mode === "duo");
+    E.newMatch();
+    for (i = 0; i < 4; i++) E.players[i].score = s.sc[i];
+    E.roundNo = s.roundNo; E.starter = s.starter; E.freshMatch = false;
+    myAv = s.myAv; myAvP = (s.myAvP >= 0 && s.myAvP < AV.length) ? s.myAvP : -1;
+    pickSel = myAv;
+    curRounds = s.rounds; noStats = false;
+    assignAvatars(s.avs);
+    assignHandColors();
+    selected = null; lastEntry = null; lastMover = -1;
+    logLines = []; $("log").innerHTML = "";
+    log("Partida retomada na rodada " + (s.roundNo + 1) + (E.mode === "duo" ? ". Em duplas: Voc\u00ea + CPU 2 contra CPU 1 + CPU 3." : "."));
+    nextRound(s.tb);
+  }
+  function offerResume(s) {
+    var duo = s.mode === "duo";
+    showDialog("Partida em andamento", function (box) {
+      var p = el("div"), i, t = [];
+      if (duo) { t.push("Voc\u00ea + CPU 2: " + (s.sc[0] + s.sc[2])); t.push("CPU 1 + CPU 3: " + (s.sc[1] + s.sc[3])); }
+      else for (i = 0; i < 4; i++) t.push(E.names[i] + ": " + s.sc[i]);
+      p.innerHTML = "Uma partida " + (duo ? "em duplas" : "individual") + " foi interrompida depois da rodada " + s.roundNo + ".<br>Placar: <b>" + t.join(" \u00b7 ") + "</b><br>Ao continuar, a pr\u00f3xima rodada come\u00e7a do zero, com as pedras redistribu\u00eddas.";
+      box.appendChild(p);
+    }, "Continuar partida", function () { resumeGame(s); });
+    $("resumeNew").style.display = "inline-block";
+    $("seeBoard").style.display = "none";
+  }
+  $("resumeNew").onclick = function () { hideDialog(); clearSave(); openPicker(startMatch); };
 
   function nextRound(tiebreak) {
     E.roundNo++;
@@ -2584,6 +2649,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     try { if (window.localStorage) window.localStorage.setItem("dominoMode", E.mode); } catch (e9) { }
     setBodyClass("duo", E.mode === "duo");
     E.newMatch();
+    clearSave();
     curRounds = []; noStats = false;
     assignAvatars();
     assignHandColors();
@@ -2694,7 +2760,9 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
         if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
         f = d.requestFullscreen || d.webkitRequestFullscreen;
         p = f.call(d);
-        if (p && p["catch"]) p["catch"](function () { });
+        if (p && p.then) p.then(function () {
+          try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape")["catch"](function () { }); } catch (ev4) { }
+        }, function () { });
       } catch (ev5) { }
     }, 60);
   };
@@ -2721,7 +2789,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
   setTheme(themeIdx);
   setLogMin(logMin);
   sndLabel();
-  openPicker(startMatch);
+  (function () { var sg = loadSave(); if (sg) offerResume(sg); else openPicker(startMatch); })();
   setTimeout(render, 150);
 })();
 
