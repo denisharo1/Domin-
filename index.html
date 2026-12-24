@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#063e2a">
-<title>Dominó, desenvolvido por Haro com ajuda do Claude v1.43</title>
+<title>Dominó, desenvolvido por Haro com ajuda do Claude v1.45</title>
 <HTA:APPLICATION
   ID="DominoGame"
   APPLICATIONNAME="Dominó"
@@ -271,6 +271,16 @@ body.cmp .tm{font-size:11px;margin-right:9px}
 body.cmp .tm b{font-size:14px}
 body.cmp .tdot{width:8px;height:8px;margin-right:4px}
 .hot{display:inline-block;color:#ff6a3d !important;font-weight:900 !important;animation:hotp .9s ease-in-out infinite}
+.bomb{display:inline-block;vertical-align:middle;margin-right:3px;line-height:0}
+.bomb svg{display:block;overflow:visible}
+.bomb .spark{display:none}
+.bomb .tip{fill:#6f6a52}
+.bomb.lit .tip{display:none}
+.bomb.lit .spark{display:inline}
+.bomb.lit svg{animation:bombp .8s ease-in-out infinite}
+.bomb.lit .spark{animation:sparkb .22s linear infinite}
+@keyframes bombp{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@keyframes sparkb{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes hotp{0%,100%{transform:scale(1);opacity:1;text-shadow:0 0 0 rgba(255,106,61,0)}50%{transform:scale(1.4);opacity:.3;text-shadow:0 0 9px rgba(255,106,61,.95)}}
 body.hand .player{background:rgba(0,0,0,.62)}
 body.fim:not(.cmp) #overlay:not(.moved){background:rgba(0,0,0,.42)}
@@ -339,7 +349,7 @@ body.tlight .tile.ghost{box-shadow:inset 0 0 0 2px #000,0 0 14px 4px rgba(0,0,0,
 </head>
 <body>
 <div id="top">
-  <div id="titlebox"><div id="title">DOMINÓ</div><div id="credit">Desenvolvido por Haro com ajuda do Claude v1.43</div></div>
+  <div id="titlebox"><div id="title">DOMINÓ</div><div id="credit">Desenvolvido por Haro com ajuda do Claude v1.45</div></div>
   <div class="score you" id="sc0"><img class="sav" id="sa0" alt="">Você <b id="s0">0</b></div>
   <div class="score" id="sc1"><img class="sav" id="sa1" alt="">CPU 1 <b id="s1">0</b></div>
   <div class="score" id="sc2"><img class="sav" id="sa2" alt="">CPU 2 <b id="s2">0</b></div>
@@ -463,7 +473,7 @@ body.tlight .tile.ghost{box-shadow:inset 0 0 0 2px #000,0 0 14px 4px rgba(0,0,0,
       <ul>
         <li>Em <b>Novo jogo</b>, na tela de escolha do avatar, selecione <b>Modo de jogo: Em duplas</b>. A escolha fica salva para as próximas partidas.</li>
         <li>As duplas são <b>você + CPU 2</b> (a sua frente, em amarelo) contra <b>CPU 1 + CPU 3</b> (nas laterais, em azul).</li>
-        <li>O placar da dupla é a <b>soma dos pontos dos dois</b>. A meta é <b>150 pontos</b> por dupla e vence a dupla com <b>menos</b> pontos.</li>
+        <li>O placar da dupla é a <b>soma dos pontos dos dois</b>. A bomba <b>explode em 150 pontos</b> por dupla e vence a dupla com <b>menos</b> pontos.</li>
         <li>Jogo fechado: ninguém marca pontos. Empate no fim: rodada de desempate. As demais regras são as mesmas do modo individual.</li>
       </ul>
       <h3>Opções e atalhos</h3>
@@ -1546,6 +1556,9 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
 
   /* ---------- tela ---------- */
   function teamName(t) { return t === 0 ? "Voc\u00ea + CPU 2" : "CPU 1 + CPU 3"; }
+  function roundInfoHtml(hot) {
+    return "Rodada " + E.roundNo + "<br>" + '<span class="bomb' + (hot ? " lit" : "") + '"><svg viewBox="0 0 20 22" width="18" height="20" aria-hidden="true"><ellipse cx="9" cy="14" rx="7" ry="7" fill="#2e2e2e" stroke="#cfc69d" stroke-width="1"/><ellipse cx="6.4" cy="11.6" rx="1.5" ry="2.4" fill="#fff" opacity=".28"/><rect x="6.5" y="5" width="5" height="3" rx="1" fill="#555" stroke="#cfc69d" stroke-width=".8"/><path d="M9 5 C9 2.4 12.6 3.2 13.8 1.4" fill="none" stroke="#cfc69d" stroke-width="1.3" stroke-linecap="round"/><circle class="tip" cx="13.8" cy="1.4" r="1.1"/><g class="spark"><circle cx="13.8" cy="1.4" r="2.6" fill="#ff9d2e"/><circle cx="13.8" cy="1.4" r="1.2" fill="#fff3b0"/></g></svg></span>' + " " + E.TARGET;
+  }
   function renderScores() {
     var i, low, anyScore = false, duo = E.mode === "duo", a, b;
     if (duo) {
@@ -1554,8 +1567,8 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
       $("t0").className = a >= E.TARGET - 15 ? "hot" : ""; $("t1").className = b >= E.TARGET - 15 ? "hot" : "";
       for (i = 0; i < 4; i++) $("s" + i).className = "";
       for (i = 0; i < 2; i++) $("tm" + i).className = "tm" + (i === 0 ? " you" : "") + (((a > 0 || b > 0) && low.list.length === 1 && low.list[0] === i) ? " lead" : "");
-      $("roundinfo").innerHTML = "Rodada " + E.roundNo + "<br>Meta " + E.TARGET;
-      $("roundinfo").title = "Meta " + E.TARGET + " pontos por dupla: vence a dupla com menos";
+      $("roundinfo").innerHTML = roundInfoHtml(a >= E.TARGET - 15 || b >= E.TARGET - 15);
+      $("roundinfo").title = "Explode em " + E.TARGET + " pontos por dupla: vence a dupla com menos";
       return;
     }
     low = E.lowest();
@@ -1564,8 +1577,10 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     for (i = 0; i < 4; i++) {
       $("sc" + i).className = "score" + (i === 0 ? " you" : "") + ((anyScore && low.list.length === 1 && low.list[0] === i) ? " lead" : "");
     }
-    $("roundinfo").innerHTML = "Rodada " + E.roundNo + "<br>Meta " + E.TARGET;
-    $("roundinfo").title = "Meta " + E.TARGET + " pontos: vence quem tiver menos";
+    var hotAny = false;
+    for (i = 0; i < 4; i++) if (E.players[i].score >= E.TARGET - 10) hotAny = true;
+    $("roundinfo").innerHTML = roundInfoHtml(hotAny);
+    $("roundinfo").title = "Explode em " + E.TARGET + " pontos: vence quem tiver menos";
   }
 
   /* ---------- avatares ---------- */
@@ -1964,11 +1979,26 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
 
   /* ---------- fim de rodada / partida ---------- */
   /* ---------- fim de jogo: comemoracao (o jogador vence) e escurecimento (uma CPU vence) ---------- */
-  var FX = { run: false, raf: 0, last: 0, t: 0, cv: null, cx: null, W: 0, H: 0, conf: [], sparks: [], rib: [], rockets: [], flashes: [], nextRocket: 0, nextConf: 0, nextBlast: 0, frames: 0, peak: 0 };
+  var FX = { snow: [], snowOn: false, nextSnow: 0, wind: 0, run: false, raf: 0, last: 0, t: 0, cv: null, cx: null, W: 0, H: 0, conf: [], sparks: [], rib: [], rockets: [], flashes: [], nextRocket: 0, nextConf: 0, nextBlast: 0, frames: 0, peak: 0 };
   var FX_COLORS = ["#ff4d4d", "#ffd34d", "#4dff88", "#4dc3ff", "#c77dff", "#ff8fd1", "#ffffff", "#ff9f43"];
-  var FX_MAX = { conf: 240, sparks: 800, rib: 16 };
+  var FX_MAX = { conf: 240, sparks: 800, rib: 16, snow: 280 };
   var FX_G = 320, gloomTimer = null;
 
+  /* neve na festa final: so de 15/12 a 26/12 (qualquer ano), pela data do aparelho */
+  function snowSeason() {
+    var d = new Date(), m = d.getMonth(), n = d.getDate();
+    return m === 11 && n >= 15 && n <= 26;
+  }
+  function fxSnow(n, spread) {
+    var i, q, big, mid;
+    for (i = 0; i < n && FX.snow.length < FX_MAX.snow; i++) {
+      q = Math.random(); big = q < 0.14; mid = !big && q < 0.45;
+      FX.snow.push({ x: spread ? rr(-FX.W * 0.1, FX.W) : rr(-FX.W * 0.3, FX.W), y: spread ? rr(-5, FX.H) : rr(-24, -4),
+        vy: big ? rr(32, 60) : (mid ? rr(55, 95) : rr(85, 150)), sw: rr(0, 6.28), sws: rr(0.8, 2.2), swa: big ? rr(10, 26) : rr(6, 20),
+        wf: big ? rr(0.5, 0.8) : rr(0.8, 1.5), r: big ? rr(5, 9) : (mid ? rr(2.2, 3.6) : rr(1.1, 2.2)), big: big, rot: rr(0, 6.28), vr: rr(-1, 1),
+        a: big ? 0.95 : (mid ? rr(0.7, 0.95) : rr(0.5, 0.85)) });
+    }
+  }
   function rr(a, b) { return a + Math.random() * (b - a); }
   function fxColor() { return FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)]; }
   function raf(cb) {
@@ -2050,6 +2080,12 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
       p.rot += p.vr * dt;
       if (p.y > FX.H + 30 || p.x < -80 || p.x > FX.W + 80) FX.conf.splice(i, 1);
     }
+    for (i = FX.snow.length - 1; i >= 0; i--) {
+      p = FX.snow[i];
+      p.sw += dt * p.sws; p.rot += p.vr * dt;
+      p.x += (Math.sin(p.sw) * p.swa + FX.wind * p.wf) * dt; p.y += p.vy * dt;
+      if (p.y > FX.H + 20 || p.x > FX.W + 40 || p.x < -FX.W * 0.5) FX.snow.splice(i, 1);
+    }
     for (i = FX.rib.length - 1; i >= 0; i--) {
       p = FX.rib[i];
       p.vy += FX_G * 0.8 * dt;
@@ -2111,6 +2147,24 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
       c.stroke();
     }
     c.globalAlpha = 1;
+    for (i = 0; i < FX.snow.length; i++) {
+      p = FX.snow[i];
+      c.globalAlpha = p.a;
+      if (!p.big) { c.fillStyle = "#ffffff"; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.2832); c.fill(); continue; }
+      c.save();
+      c.translate(p.x, p.y); c.rotate(p.rot);
+      c.strokeStyle = "#ffffff"; c.lineWidth = 1.3; c.lineCap = "round";
+      c.beginPath();
+      for (j = 0; j < 6; j++) {
+        c.moveTo(0, 0); c.lineTo(p.r, 0);
+        c.moveTo(p.r * 0.55, 0); c.lineTo(p.r * 0.8, p.r * 0.22);
+        c.moveTo(p.r * 0.55, 0); c.lineTo(p.r * 0.8, -p.r * 0.22);
+        c.rotate(1.0472);
+      }
+      c.stroke();
+      c.restore();
+    }
+    c.globalAlpha = 1;
     for (i = 0; i < FX.conf.length; i++) {
       p = FX.conf[i];
       c.save();
@@ -2130,6 +2184,10 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     FX.last = now; FX.t += dt;
     if (FX.t >= FX.nextBlast) { fxCannon(-1); fxCannon(1); FX.nextBlast += FX.t < 8 ? 3.2 : 9; }
     if (FX.t >= FX.nextRocket) { fxRocket(); FX.nextRocket += FX.t < 8 ? rr(0.45, 0.9) : rr(1.1, 2.0); }
+    if (FX.snowOn) {
+      FX.wind = 45 + 40 * Math.sin(FX.t * 0.35) + 15 * Math.sin(FX.t * 1.3);
+      if (FX.t >= FX.nextSnow) { fxSnow(4, false); FX.nextSnow += 0.1; }
+    }
     if (FX.t >= FX.nextConf) { fxRain(FX.t < 12 ? 3 : 1, false); FX.nextConf += FX.t < 12 ? 0.1 : 0.3; }
     fxUpdate(dt);
     fxDraw();
@@ -2164,7 +2222,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     festaSomOff();
     if (FX.raf) { caf(FX.raf); FX.raf = 0; }
     FX.run = false;
-    FX.conf.length = 0; FX.sparks.length = 0; FX.rib.length = 0; FX.rockets.length = 0; FX.flashes.length = 0;
+    FX.conf.length = 0; FX.sparks.length = 0; FX.rib.length = 0; FX.rockets.length = 0; FX.flashes.length = 0; FX.snow.length = 0;
     if (FX.cv) {
       if (FX.cx) FX.cx.clearRect(0, 0, FX.cv.width, FX.cv.height);
       FX.cv.style.display = "none";
@@ -2182,6 +2240,8 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     fxResize();
     FX.t = 0; FX.nextBlast = 0; FX.nextRocket = 0.35; FX.nextConf = 0; FX.frames = 0; FX.peak = 0;
     fxRain(70, true);
+    FX.snowOn = snowSeason(); FX.nextSnow = 0;
+    if (FX.snowOn) fxSnow(170, true);
     FX.run = true;
     FX.last = new Date().getTime();
     FX.raf = raf(fxFrame);
@@ -2655,7 +2715,7 @@ var TROPHY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAABICAYAAACjpDbf
     assignHandColors();
     selected = null; lastEntry = null; lastMover = -1;
     logLines = []; $("log").innerHTML = "";
-    log(E.mode === "duo" ? "Em duplas: Voc\u00ea + CPU 2 contra CPU 1 + CPU 3. Meta: " + E.TARGET + " pontos por dupla. Vence a dupla com menos." : "Meta: " + E.TARGET + " pontos. Vence quem tiver menos.");
+    log(E.mode === "duo" ? "Em duplas: Voc\u00ea + CPU 2 contra CPU 1 + CPU 3. Explode em " + E.TARGET + " pontos por dupla. Vence a dupla com menos." : "Explode em " + E.TARGET + " pontos. Vence quem tiver menos.");
     startRound(false);
   }
 
